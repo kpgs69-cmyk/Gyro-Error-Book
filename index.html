@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10263f"><title>Gyro Error Book — Dejan Pantic</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+.grid>div{min-width:0}
+.grid input[type=date],.grid input[type=time]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+
+:root{--navy:#10263f;--blue:#1c4770;--gold:#e5b94d;--bg:#edf2f6;--ink:#17283a;--muted:#607387;--line:#d8e1e9;--green:#147d54}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}header{background:linear-gradient(135deg,#10263f,#1d4b74);color:white;padding:21px 17px 17px}header h1{font-size:21px;letter-spacing:1.5px;margin:0}header p{font-size:11px;color:#c7d7e5;margin:5px 0 0;letter-spacing:.7px}.wrap{max-width:680px;margin:auto;padding:12px 12px 90px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin:11px 0;box-shadow:0 3px 12px #16324b0b}.card h2{font-size:13px;letter-spacing:.6px;margin:0 0 12px;color:var(--blue)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:11px;font-weight:750;color:var(--muted);display:block;margin-bottom:5px}input,select{width:100%;font-size:16px;padding:11px;border:1px solid #cbd7e1;border-radius:10px;background:white;color:var(--ink);min-width:0}input:focus,select:focus{outline:2px solid #8bb9df}.full{grid-column:1/-1}.seg{display:flex;gap:8px}.seg button{flex:1;padding:12px 4px;border:1px solid #b9c9d7;border-radius:10px;background:white;color:var(--blue);font-weight:800}.seg button.active{background:var(--blue);color:white;border-color:var(--blue)}.actions{display:flex;gap:9px}.actions button{flex:1;border:0;border-radius:11px;padding:14px;font-weight:800;font-size:14px}.primary{background:var(--gold);color:#182a3b}.secondary{background:#e8eef3;color:var(--blue)}.clearButton{width:100%;margin-top:9px;padding:12px;border:1px solid #d5a5a5;border-radius:11px;background:#fff5f5;color:#a52a2a;font-weight:800;font-size:13px}.result{background:var(--navy);color:white;border-radius:14px;padding:15px;margin-top:12px}.result small{color:#c6d6e4}.big{font-size:27px;font-weight:850;color:#f2c95e}.kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff20;padding:8px 0;font-size:13px}.kv b{text-align:right}.note{font-size:10px;color:var(--muted);line-height:1.45}.warn{background:#fff7e2;border:1px solid #ead08a;border-radius:10px;padding:10px;font-size:11px;line-height:1.45;color:#664b12}.tabs{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 5px calc(10px + env(safe-area-inset-bottom));z-index:5}.tabs button{border:0;background:none;color:var(--blue);font-size:11px;font-weight:800;padding:5px}.hidden{display:none}.section{display:none}.section.active{display:block}.tag{display:inline-block;background:#e8f4ef;color:#176744;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:800}.report{background:white;color:#182a3b;padding:15px;border-radius:10px;margin-top:12px}.report h3{text-align:center;margin:0 0 4px;font-size:16px}.report .sub{text-align:center;color:#607387;font-size:10px;margin-bottom:12px}.report table{width:100%;border-collapse:collapse;font-size:11px}.report td,.report th{border:1px solid #cbd7e1;padding:6px;text-align:left}.report th{background:#edf2f6}
+</style></head><body>
+<header><h1>DEJAN PANTIC</h1><p>MARINE GYRO & COMPASS ERROR BOOK · ONLINE USNO CALCULATOR</p></header>
+<main class="wrap">
+
+<div class="card" id="gpsScanCard">
+  <h2>GPS POSITION · MY LOCATION</h2>
+  <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Get the current position from the iPhone location service. The program fills UTC date/time and latitude/longitude in the calculator fields below. Check the accuracy and confirm before calculation.</p>
+  <button type="button" class="primary" id="getMyLocation" style="width:100%;padding:13px">GET MY LOCATION · PHONE GPS</button>
+  <div style="border-top:1px solid var(--line);margin:14px 0;padding-top:12px">
+    <label>GPS SCREEN PHOTO · CAMERA / PHOTO LIBRARY</label>
+    <input id="gpsPhoto" type="file" accept="image/*" capture="environment" style="padding:9px;font-size:13px">
+    <button type="button" class="secondary" id="scanGpsPhoto" disabled style="width:100%;padding:13px;margin-top:8px">READ GPS DATA FROM PHOTO</button>
+    <p class="note">Photograph the GPS screen clearly, with latitude, longitude and UTC date/time visible. OCR runs in the browser using Tesseract.js; the image is not uploaded by this app. Internet is needed to load the OCR library.</p>
+  </div>
+  <div id="gpsScanStatus" role="status" style="font-size:13px;margin-top:9px;color:var(--muted)">Waiting for location or GPS screen photo.</div>
+  <div id="ocrTextWrap" class="hidden" style="margin-top:9px"><label>RECOGNIZED TEXT · CHECK AGAINST GPS SCREEN</label><textarea id="ocrText" rows="4" style="width:100%;padding:9px;border:1px solid #cbd7e1;border-radius:9px;font:13px system-ui"></textarea></div>
+  <button type="button" class="primary" id="confirmGpsBtn" disabled style="width:100%;padding:13px;margin-top:10px;opacity:.5">CONFIRM GPS DATA</button>
+</div>
+
+<div id="calculator" class="section active">
+<div class="card"><h2>1 · CELESTIAL BODY</h2><div class="seg" id="bodySelect"><button class="active" data-v="Sun">SUN</button><button data-v="Moon">MOON</button><button data-v="Star">STAR</button><button data-v="Amplitude">TRUE AMPLITUDE</button></div><div id="starWrap" class="hidden" style="margin-top:11px"><label>SELECT NAVIGATIONAL STAR</label><select id="star">
+<option value="Sirius">Sirius</option><option value="Canopus">Canopus</option><option value="Arcturus">Arcturus</option><option value="Vega">Vega</option><option value="Capella">Capella</option><option value="Rigel">Rigel</option><option value="Procyon">Procyon</option><option value="Achernar">Achernar</option><option value="Betelgeuse">Betelgeuse</option><option value="Altair">Altair</option><option value="Aldebaran">Aldebaran</option><option value="Spica">Spica</option><option value="Antares">Antares</option><option value="Fomalhaut">Fomalhaut</option><option value="Deneb">Deneb</option><option value="Polaris">Polaris</option><option value="Pollux">Pollux</option><option value="Regulus">Regulus</option></select></div></div>
+<div class="card hidden" id="amplitudeCard"><h2>TRUE AMPLITUDE · SUNRISE / SUNSET</h2>
+  <div class="grid">
+    <div><label>DATE UTC</label><input id="ampDate" type="date"></div>
+    <div><label>TIME UTC</label><input id="ampTime" type="time" step="1"></div>
+    <div><label>EVENT</label><select id="ampEvent"><option value="rise">SUNRISE</option><option value="set">SUNSET</option></select></div>
+    <div class="full"><label>LATITUDE</label><div style="display:grid;grid-template-columns:1fr 1fr 76px;gap:6px;min-width:0"><input id="ampLatDeg" inputmode="numeric" placeholder="Degrees" aria-label="Latitude degrees"><input id="ampLatMin" inputmode="decimal" placeholder="Minutes" aria-label="Latitude minutes"><select id="ampLatHem" aria-label="North or South"><option value="N">N</option><option value="S">S</option></select></div></div>
+  </div>
+  <p class="note">Enter UTC date, UTC time and latitude. The program obtains the Sun’s declination automatically from the USNO Celestial Navigation service. Internet connection is required.</p>
+  <button type="button" class="primary" id="ampCalc" style="width:100%;padding:13px">CALCULATE TRUE AMPLITUDE</button>
+  <button type="button" class="clearButton" id="ampClear">CLEAR PREVIOUS DATA</button>
+  <div id="ampResult" class="result hidden" style="margin-top:12px"></div>
+</div>
+<div class="card" id="normalPositionCard"><h2>2 · DATE, GMT & POSITION</h2><div class="grid">
+<div><label>DATE (UTC)</label><input id="date" type="date" value="2026-12-25"></div><div><label>GMT (UTC)</label><input id="time" type="time" step="1" value="12:00:00"></div>
+<div class="full"><label>LATITUDE</label><div style="display:grid;grid-template-columns:1fr 1fr 76px;gap:6px"><input id="latDeg" inputmode="numeric" placeholder="Degrees" aria-label="Latitude degrees"><input id="latMin" inputmode="decimal" placeholder="Minutes" aria-label="Latitude minutes"><select id="latHem" aria-label="North or South"><option value="N">N</option><option value="S">S</option></select></div></div><div class="full"><label>LONGITUDE</label><div style="display:grid;grid-template-columns:1fr 1fr 76px;gap:6px"><input id="lonDeg" inputmode="numeric" placeholder="Degrees" aria-label="Longitude degrees"><input id="lonMin" inputmode="decimal" placeholder="Minutes" aria-label="Longitude minutes"><select id="lonHem" aria-label="East or West"><option value="E">E</option><option value="W">W</option></select></div></div></div></div>
+<div class="card" id="shipCourseCard"><h2>3 · SHIP'S COURSE & OBSERVATION</h2><div class="grid">
+<div><label>GYRO COURSE (°)</label><input id="gc" inputmode="decimal"></div><div><label>MAGNETIC COURSE (°)</label><input id="mc" inputmode="decimal"></div>
+<div><label>OBSERVED GYRO BEARING (°)</label><input id="gb" inputmode="decimal"></div>
+<div><label>VARIATION (°)</label><div style="display:grid;grid-template-columns:1fr 75px;gap:5px"><input id="var" type="text" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="e.g. 3.0"><select id="varDir"><option value="E">E</option><option value="W">W</option></select></div></div>
+</div><p class="note">Course difference is used to convert gyro bearing to magnetic bearing. This prototype assumes Magnetic Bearing = Gyro Bearing + (Magnetic Course − Gyro Course), normalized to 000–360°. Confirm this convention with your ship's approved procedure.</p></div>
+<div class="card" id="usnoCard"><h2>4 · USNO DATA & CALCULATION</h2><div class="actions"><button class="secondary" id="loadBodies">REFRESH AVAILABLE BODIES</button><button class="primary" id="calc">CALCULATE</button></div><button class="clearButton" id="clear" type="button">CLEAR INPUTS & RESULTS</button><p id="bodyStatus" class="note">Enter date, GMT and position, then load the objects available from USNO for that exact time and position.</p><div id="out" class="result hidden"></div><div id="report"></div></div>
+<div class="card"><h2>ASTRONOMICAL DATA SOURCE</h2><p class="note">This build requests GHA, Declination and computed azimuth (Zn) directly from the official USNO Celestial Navigation API. Internet connection is required. USNO API coverage is 1800–2050. The API returns navigational stars and planets when their computed geocentric altitude is at least +1°, and the Sun when above the nautical-twilight limit; a body may therefore be absent at some times.</p><p class="note">Source: U.S. Naval Observatory, Astronomical Applications Department, Celestial Navigation API (JSON). The app uses USNO's returned Zn directly; LHA is calculated as GHA + east-positive longitude. It does not claim to reproduce printed Nautical Almanac interpolation tables.</p></div>
+</div>
+<div id="almanac" class="section"><div class="card"><h2>OFFLINE EPHEMERIS</h2><p class="note">Online USNO source. Requires internet access for each new calculation. The USNO API documents coverage from 1800 through 2050. Always compare with the printed Nautical Almanac / USNO.</p><div id="ephemInfo" class="note">Select a body and calculate to display GHA and Dec.</div></div></div>
+</main>
+<nav class="tabs"><button data-tab="calculator">◉<br>CALCULATOR</button><button data-tab="almanac">✦<br>ALMANAC</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);let body='Sun',last=null;
+const D=Math.PI/180,R=180/Math.PI,norm=x=>(x%360+360)%360,clamp=x=>Math.max(-1,Math.min(1,x));
+function jd(date,time){return Date.parse(date+'T'+(time||'00:00:00')+'Z')/86400000+2440587.5}
+function gmst(j){let T=(j-2451545)/36525;return norm(280.46061837+360.98564736629*(j-2451545)+.000387933*T*T-T*T*T/38710000)}
+function eqFromEcl(lon,lat,eps){let L=lon*D,B=lat*D,E=eps*D;let ra=Math.atan2(Math.sin(L)*Math.cos(E)-Math.tan(B)*Math.sin(E),Math.cos(L))*R;let dec=Math.asin(Math.sin(B)*Math.cos(E)+Math.cos(B)*Math.sin(E)*Math.sin(L))*R;return {ra:norm(ra),dec}}
+function sunPos(j){let T=(j-2451545)/36525,L0=norm(280.46646+36000.76983*T+.0003032*T*T),M=norm(357.52911+35999.05029*T-.0001537*T*T),e=.016708634-.000042037*T-.0000001267*T*T,C=(1.914602-.004817*T-.000014*T*T)*Math.sin(M*D)+(.019993-.000101*T)*Math.sin(2*M*D)+.000289*Math.sin(3*M*D),trueLon=L0+C,omega=125.04-1934.136*T,lambda=trueLon-.00569-.00478*Math.sin(omega*D),eps=23.439291-.0130042*T+.00256*Math.cos(omega*D);return eqFromEcl(lambda,0,eps)}
+function moonPos(j){let T=(j-2451545)/36525,L=norm(218.3164477+481267.88123421*T-.0015786*T*T+T*T*T/538841-T*T*T*T/65194000),D0=norm(297.8501921+445267.1114034*T-.0018819*T*T+T*T*T/545868-T*T*T*T/113065000),M=norm(357.5291092+35999.0502909*T-.0001536*T*T+T*T*T/24490000),Mp=norm(134.9633964+477198.8675055*T+.0087414*T*T+T*T*T/69699-T*T*T*T/14712000),F=norm(93.272095+483202.0175233*T-.0036539*T*T-T*T*T/3526000+T*T*T*T/863310000),rad=x=>x*D;
+let lon=L+6.289*Math.sin(rad(Mp))+1.274*Math.sin(rad(2*D0-Mp))+.658*Math.sin(rad(2*D0))+.214*Math.sin(rad(2*Mp))-.186*Math.sin(rad(M))-.114*Math.sin(rad(2*F))+.059*Math.sin(rad(2*D0-2*Mp))+.057*Math.sin(rad(2*D0-M-Mp))+.053*Math.sin(rad(2*D0+Mp))+.046*Math.sin(rad(2*D0-M))+.041*Math.sin(rad(Mp-M)-2*D0)-.035*Math.sin(rad(D0))-.031*Math.sin(rad(Mp+M))-.015*Math.sin(rad(2*F-2*D0))+.011*Math.sin(rad(Mp-4*D0));
+let lat=5.128*Math.sin(rad(F))+.280*Math.sin(rad(Mp+F))+.277*Math.sin(rad(Mp-F))+.173*Math.sin(rad(2*D0-F))+.055*Math.sin(rad(2*D0+F-Mp))+.046*Math.sin(rad(2*D0-F-Mp))+.033*Math.sin(rad(2*D0+F))+.017*Math.sin(rad(2*Mp+F));let eps=23.439291-.0130042*T;return eqFromEcl(norm(lon),lat,eps)}
+const stars={
+Sirius:[101.287155,-16.716116],Canopus:[95.987878,-52.695661],Arcturus:[213.9153,19.18241],Vega:[279.2347,38.7837],Capella:[79.1723,45.99799],Rigel:[78.6345,-8.20164],Procyon:[114.8255,5.22499],Achernar:[24.4286,-57.23675],Betelgeuse:[88.7929,7.40706],Altair:[297.6958,8.86832],Aldebaran:[68.98,16.5093],Spica:[201.2983,-11.1614],Antares:[247.3519,-26.432],Fomalhaut:[344.4128,-29.6222],Deneb:[310.3579,45.2803],Polaris:[37.9546,89.2641],Pollux:[116.3289,28.0262],Regulus:[152.0929,11.9672]};
+function starPos(j,name){let [ra0,dec0]=stars[name],T=(j-2451545)/36525;let m=3.07496+0.00186*T,n=1.33621-0.00057*T;let ra=ra0+(m+n*Math.sin(ra0*D)*Math.tan(dec0*D))*T/3600;let dec=dec0+n*Math.cos(ra0*D)*T/3600;return {ra:norm(ra),dec}}
+function azimuth(lat,dec,H){let p=lat*D,d=dec*D,h=H*D;return norm(Math.atan2(Math.sin(h),Math.cos(h)*Math.sin(p)-Math.tan(d)*Math.cos(p))*R+180)}
+function signed(a){let x=((a+540)%360)-180;return `${Math.abs(x).toFixed(1)}° ${x>=0?'E':'W'}`}
+function required(id){let s=$(id).value.trim();if(s==='')throw Error('Please complete '+id.toUpperCase()+'.');s=s.replace(',', '.');let v=Number(s);if(!Number.isFinite(v))throw Error('Invalid '+id.toUpperCase()+'. Use a number such as 3.4.');return v}
+$('var').addEventListener('blur',()=>{$('var').value=$('var').value.trim().replace(',', '.')});
+$('latMin').addEventListener('blur',()=>{$('latMin').value=$('latMin').value.trim().replace(',', '.')});$('lonMin').addEventListener('blur',()=>{$('lonMin').value=$('lonMin').value.trim().replace(',', '.')});
+let cachedUSNO=null,cachedKey='';
+function coordValue(prefix){let ds=$(prefix+'Deg').value.trim(),ms=$(prefix+'Min').value.trim();if(ds===''||ms==='')throw Error('Complete '+(prefix==='lat'?'LATITUDE':'LONGITUDE')+' degrees and minutes.');let d=Number(ds.replace(',', '.')),m=Number(ms.replace(',', '.'));if(!Number.isFinite(d)||!Number.isFinite(m)||d<0||m<0||m>=60)throw Error('Invalid '+(prefix==='lat'?'LATITUDE':'LONGITUDE')+'. Minutes must be from 0 to less than 60.');let limit=prefix==='lat'?90:180;if(d>limit||(d===limit&&m>0))throw Error((prefix==='lat'?'Latitude':'Longitude')+' is outside its valid range.');let sign=$(prefix+'Hem').value==='S'||$(prefix+'Hem').value==='W'?-1:1;return sign*(d+m/60)}
+function inputKey(){return [$('date').value,$('time').value,$('latDeg').value,$('latMin').value,$('latHem').value,$('lonDeg').value,$('lonMin').value,$('lonHem').value].join('|')}
+async function loadUSNO(){
+let date=$('date').value,time=$('time').value;
+if(!date||!time)throw Error('Enter UTC date and GMT.');
+let lat=coordValue('lat'),lon=coordValue('lon');
+let params=new URLSearchParams({date,time,coords:`${lat},${lon}`,ID:'DPGYRO'});
+let url='https://aa.usno.navy.mil/api/celnav?'+params.toString();
+$('bodyStatus').textContent='Connecting to USNO…';
+let controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+let response,raw,json;
+try{
+ response=await fetch(url,{method:'GET',cache:'no-store',headers:{'Accept':'application/json'},signal:controller.signal});
+ raw=await response.text();
+}catch(e){
+ if(e.name==='AbortError')throw Error('USNO did not respond within 20 seconds. Check the internet connection in Documents.');
+ throw Error('Could not connect to USNO from Documents. The local-file browser may be blocking the request. Details: '+(e.message||e));
+}finally{clearTimeout(timer)}
+if(!response.ok)throw Error('USNO HTTP '+response.status+'. Response: '+raw.slice(0,250));
+try{json=JSON.parse(raw)}catch(e){throw Error('USNO did not return JSON. Response begins: '+raw.slice(0,160))}
+if(json.error)throw Error('USNO error: '+(typeof json.error==='string'?json.error:JSON.stringify(json.error)));
+let data=json?.properties?.data||json?.data||[];
+if(!Array.isArray(data)||!data.length){
+ let props=Object.keys(json?.properties||{}).join(', ')||'none';
+ throw Error('USNO returned no celestial objects. Properties received: '+props+'. Try another GMT or position.');
+}
+cachedUSNO=data;cachedKey=inputKey();
+let names=data.map(x=>String(x.object||'')).filter(Boolean);
+let stars=names.filter(n=>!['sun','moon','mercury','venus','mars','jupiter','saturn','aries','gha aries'].includes(n.toLowerCase()));
+let sel=$('star'),previous=sel.value;sel.innerHTML='';
+stars.forEach(n=>{let o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});
+if(!stars.length){let o=document.createElement('option');o.value='';o.textContent='No navigational stars returned for this time/position';sel.appendChild(o)}
+else if(stars.includes(previous))sel.value=previous;
+$('bodyStatus').textContent='SUCCESS — USNO returned '+names.length+' objects: '+names.join(', ')+'. Stars: '+(stars.join(', ')||'none at this time/position')+'.';
+return {data,names};
+}
+async function compute(){
+let data;
+if(cachedKey!==inputKey()||!cachedUSNO){let loaded=await loadUSNO();data=loaded.data;}else data=cachedUSNO;
+let wanted=body==='Star' ? $('star').value.toLowerCase() : body.toLowerCase();
+if(body==='Star'&&!$('star').value)throw Error('No navigational stars are available from USNO for this date/time and position. Try another UTC time or position.');
+let item=data.find(x=>String(x.object||'').trim().toLowerCase()===wanted);
+if(!item&&body==='Star')item=data.find(x=>String(x.object||'').toLowerCase().includes(wanted));
+if(!item){
+let why=body==='Sun'?'USNO supplies Sun data only when its computed altitude is above the nautical-twilight limit.':body==='Moon'?'USNO supplies Moon data only when its computed altitude is above −3°.':'USNO supplies navigational star data only when computed altitude is at least +1°.';
+throw Error(`${body==='Star'?$ ('star').value:body} is not returned for this time and position. ${why} Try a different GMT or position. Available objects: ${data.map(x=>x.object).join(', ')}`);
+}
+let a=item.almanac_data||{},gha=Number(a.gha),dec=Number(a.dec),zn=Number(a.zn);
+if(![gha,dec,zn].every(Number.isFinite))throw Error('USNO response for '+item.object+' did not include valid GHA, Dec and Zn.');
+let lon=coordValue('lon'),lat=coordValue('lat'),lha=norm(gha+lon);
+let gc=norm(required('gc')),mc=norm(required('mc')),gb=norm(required('gb')),varMag=Math.abs(required('var')),variation=$('varDir').value==='E'?varMag:-varMag;
+let magneticBearing=norm(gb+(mc-gc)),ge=((zn-gb+540)%360)-180,me=((zn-magneticBearing+540)%360)-180,dev=((me-variation+540)%360)-180;
+return {date:$('date').value,time:$('time').value,body:item.object,lat,lon,gc,mc,gb,variation,magneticBearing,gha,posDec:dec,lha,zn,ge,me,dev,hc:Number(a.hc),source:'USNO Celestial Navigation API'};
+}
+function dms(x){let sign=x<0?'S':'N',a=Math.abs(x),d=Math.floor(a),m=(a-d)*60;return `${d}° ${m.toFixed(2)}′ ${sign}`}function coordDMS(x,kind){let a=Math.abs(x),d=Math.floor(a),m=(a-d)*60,hem=kind==='lat'?(x<0?'S':'N'):(x<0?'W':'E');return `${d}° ${m.toFixed(2)}′ ${hem}`}
+function render(r){last=r;$('out').classList.remove('hidden');$('out').innerHTML=`<small>CALCULATED CELESTIAL DATA · ${r.body.toUpperCase()}</small><div class="kv"><span>GHA</span><b>${r.gha.toFixed(4)}°</b></div><div class="kv"><span>Declination</span><b>${dms(r.posDec)}</b></div><div class="kv"><span>LHA</span><b>${r.lha.toFixed(4)}°</b></div><div class="kv"><span>TRUE AZIMUTH (Zn)</span><b>${r.zn.toFixed(2)}°</b></div><div class="kv"><span>Magnetic Bearing (derived)</span><b>${r.magneticBearing.toFixed(2)}°</b></div><div class="kv"><span>GYRO ERROR</span><b class="big">${signed(r.ge)}</b></div><div class="kv"><span>MAGNETIC ERROR</span><b class="big">${signed(r.me)}</b></div><div class="kv"><span>VARIATION</span><b>${signed(r.variation)}</b></div><div class="kv"><span>MAGNETIC COMPASS DEVIATION</span><b class="big">${signed(r.dev)}</b></div><p class="note" style="color:#c6d6e4">GHA derived from Greenwich apparent sidereal time minus apparent-equatorial RA. LHA = GHA + East longitude (East positive).</p>`;
+$('ephemInfo').innerHTML=`<b>${r.body}</b><br>UTC ${r.date} ${r.time}<br>GHA ${r.gha.toFixed(4)}° · Dec ${dms(r.posDec)}<br>LHA ${r.lha.toFixed(4)}° · Zn ${r.zn.toFixed(2)}°`;
+let report=`<div class="report"><h3>DEJAN PANTIC</h3><div class="sub">GYRO & COMPASS ERROR BOOK · CELESTIAL OBSERVATION</div><table><tr><th>DATE / UTC</th><td>${r.date} / ${r.time}</td></tr><tr><th>POSITION</th><td>${coordDMS(r.lat,'lat')} / ${coordDMS(r.lon,'lon')}</td></tr><tr><th>BODY</th><td>${r.body}</td></tr><tr><th>GYRO COURSE</th><td>${r.gc.toFixed(1)}°</td></tr><tr><th>MAGNETIC COURSE</th><td>${r.mc.toFixed(1)}°</td></tr><tr><th>OBSERVED GYRO BEARING</th><td>${r.gb.toFixed(1)}°</td></tr><tr><th>TRUE BEARING (Zn)</th><td>${r.zn.toFixed(2)}°</td></tr><tr><th>MAGNETIC BEARING</th><td>${r.magneticBearing.toFixed(2)}°</td></tr><tr><th>GYRO ERROR</th><td>${signed(r.ge)}</td></tr><tr><th>MAGNETIC ERROR</th><td>${signed(r.me)}</td></tr><tr><th>VARIATION</th><td>${signed(r.variation)}</td></tr><tr><th>DEVIATION</th><td>${signed(r.dev)}</td></tr><tr><th>GHA / DEC / LHA</th><td>${r.gha.toFixed(4)}° / ${dms(r.posDec)} / ${r.lha.toFixed(4)}°</td></tr></table></div>`;$('report').innerHTML=report}
+document.querySelectorAll('#bodySelect button').forEach(b=>b.onclick=()=>{
+ body=b.dataset.v;
+ document.querySelectorAll('#bodySelect button').forEach(x=>x.classList.toggle('active',x===b));
+ $('starWrap').classList.toggle('hidden',body!=='Star');
+ $('amplitudeCard').classList.toggle('hidden',body!=='Amplitude');
+ $('normalPositionCard').classList.toggle('hidden',body==='Amplitude');
+ $('shipCourseCard').classList.toggle('hidden',body==='Amplitude');
+ $('usnoCard').classList.toggle('hidden',body==='Amplitude');
+ $('usnoCard').classList.toggle('hidden',body==='Amplitude');
+ $('loadBodies').closest('.actions')?.classList.toggle('hidden',body==='Amplitude');
+ $('calc').closest('.actions')?.classList.toggle('hidden',body==='Amplitude');
+ $('out').classList.toggle('hidden',body==='Amplitude');
+ $('report').classList.toggle('hidden',body==='Amplitude');
+});
+$('loadBodies').onclick=async()=>{let b=$('loadBodies');b.disabled=true;b.textContent='LOADING…';$('bodyStatus').textContent='Connecting to USNO…';try{await loadUSNO()}catch(e){$('bodyStatus').textContent='LOAD FAILED: '+(e.message||e);$('bodyStatus').style.color='#b42318'}finally{b.disabled=false;b.textContent='LOAD AVAILABLE BODIES'}};
+$('calc').onclick=async()=>{let b=$('calc');b.disabled=true;b.textContent='CONNECTING…';$('bodyStatus').textContent='Calculating…';$('bodyStatus').style.color='';try{render(await compute());$('bodyStatus').textContent='Calculation completed successfully.'}catch(e){$('bodyStatus').textContent='CALCULATION FAILED: '+(e.message||e);$('bodyStatus').style.color='#b42318'}finally{b.disabled=false;b.textContent='CALCULATE'}};
+$('clear').onclick=()=>{['date','time','latDeg','latMin','lonDeg','lonMin','gc','mc','gb','var'].forEach(id=>$(id).value='');$('latHem').value='N';$('lonHem').value='E';$('varDir').value='E';body='Sun';document.querySelectorAll('#bodySelect button').forEach(x=>x.classList.toggle('active',x.dataset.v==='Sun'));$('starWrap').classList.add('hidden');$('out').classList.add('hidden');$('out').innerHTML='';$('report').innerHTML='';last=null;cachedUSNO=null;cachedKey='';$('bodyStatus').textContent='Form cleared. Enter UTC date, GMT and position, then refresh available bodies.';$('bodyStatus').style.color='';};
+['date','time','latDeg','latMin','latHem','lonDeg','lonMin','lonHem'].forEach(id=>$(id).addEventListener('change',()=>{cachedUSNO=null;cachedKey='';$('bodyStatus').textContent='Inputs changed. Load available bodies again.';}));
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));$(b.dataset.tab).classList.add('active')});
+
+
+function parseDMMText(v,kind){
+ const t=String(v||'').trim().toUpperCase().replace(/,/g,'.');
+ const m=t.match(/^([+-]?\d{1,3})\s*(?:°|DEG)?\s*(\d{1,2}(?:\.\d+)?)?\s*['′]?\s*([NSEW])?$/);
+ if(m){
+  const d=Number(m[1]),mi=Number(m[2]||0),h=m[3]||'';
+  if(mi>=60)throw Error('Minutes must be less than 60.');
+  if(kind==='lat'&&Math.abs(d)>90)throw Error('Latitude must be within 90°.');
+  if(kind==='lon'&&Math.abs(d)>180)throw Error('Longitude must be within 180°.');
+  return (h==='S'||h==='W'||(d<0&&!h)?-1:1)*(Math.abs(d)+mi/60);
+ }
+ const n=Number(t);if(Number.isFinite(n))return n;
+ throw Error('Use format like 36 55.624 N, or decimal degrees.');
+}
+function parseDeclination(v){
+ const t=String(v||'').trim().toUpperCase().replace(/,/g,'.');
+ const m=t.match(/^([+-]?\d{1,2})\s*(?:°|DEG)?\s*(\d{1,2}(?:\.\d+)?)?\s*['′]?\s*([NS])?$/);
+ if(m){const d=Number(m[1]),mi=Number(m[2]||0);if(mi>=60)throw Error('Declination minutes must be less than 60.');return (d<0||m[3]==='S'?-1:1)*(Math.abs(d)+mi/60);}
+ const n=Number(t);if(Number.isFinite(n))return n;
+ throw Error('Enter declination like 23 26.0 N or -23.433.');
+}
+$('ampClear').addEventListener('click',()=>{
+ $('ampDate').value='';$('ampTime').value='';$('ampLatDeg').value='';$('ampLatMin').value='';$('ampLatHem').value='N';
+ $('ampEvent').value='rise';$('ampResult').innerHTML='';$('ampResult').classList.add('hidden');
+ $('bodyStatus').textContent='True Amplitude fields cleared. Enter a new observation.';
+});
+$('ampCalc').addEventListener('click',async()=>{
+ const btn=$('ampCalc');btn.disabled=true;btn.textContent='GETTING ALMANAC DECLINATION…';
+ $('ampResult').classList.remove('hidden');$('ampResult').textContent='Connecting to USNO for the Sun’s declination…';
+ try{
+  const date=$('ampDate').value,time=$('ampTime').value;
+  if(!date||!time)throw Error('Enter UTC date and time.');
+  const latDeg=$('ampLatDeg').value.trim(),latMin=$('ampLatMin').value.trim().replace(',','.');
+  if(!latDeg||!latMin)throw Error('Enter latitude degrees and minutes.');
+  const d=Number(latDeg),m=Number(latMin);
+  if(!Number.isFinite(d)||!Number.isFinite(m)||!Number.isInteger(d)||d<0||d>90||m<0||m>=60||(d===90&&m!==0))throw Error('Check latitude degrees and decimal minutes.');
+  const lat=(d+m/60)*($('ampLatHem').value==='S'?-1:1);
+  if(Math.abs(lat)>90)throw Error('Latitude must be within 90°.');
+  // USNO Celestial Navigation API returns the Sun's almanac declination for the selected UTC date/time and position.
+  const params=new URLSearchParams({date,time,coords:`${lat},0`,ID:'DPGYRO'});
+  const response=await fetch('https://aa.usno.navy.mil/api/celnav?'+params.toString(),{method:'GET',cache:'no-store',headers:{'Accept':'application/json'}});
+  const raw=await response.text();
+  if(!response.ok)throw Error('USNO HTTP '+response.status+'. '+raw.slice(0,180));
+  let json;try{json=JSON.parse(raw)}catch(e){throw Error('USNO did not return valid JSON.');}
+  if(json.error)throw Error(typeof json.error==='string'?json.error:JSON.stringify(json.error));
+  const data=json?.properties?.data||json?.data||[];
+  const sun=data.find(x=>String(x.object||'').trim().toLowerCase()==='sun');
+  if(!sun)throw Error('USNO did not return Sun data for this UTC time. Try a time when the Sun is above the nautical-twilight limit.');
+  const dec=Number(sun.almanac_data?.dec);
+  if(!Number.isFinite(dec))throw Error('USNO Sun record has no valid declination.');
+  const A=Math.asin(Math.sin(dec*Math.PI/180)/Math.cos(lat*Math.PI/180))*180/Math.PI;
+  const rise=$('ampEvent').value==='rise',zn=rise?90-A:270+A;
+  const fmt=x=>{const a=Math.abs(x),d=Math.floor(a),m=(a-d)*60;return `${d}° ${m.toFixed(2)}′`;};
+  const hemi=A>=0?'N':'S';
+  $('ampResult').innerHTML=`<small>TRUE AMPLITUDE RECORD · ${rise?'SUNRISE':'SUNSET'}</small>
+   <div class="kv"><span>DATE UTC</span><b>${date}</b></div>
+   <div class="kv"><span>TIME UTC</span><b>${time}</b></div>
+   <div class="kv"><span>LATITUDE</span><b>${fmt(lat)} ${lat<0?'S':'N'}</b></div>
+   <div class="kv"><span>SUN DECLINATION · USNO</span><b>${fmt(dec)} ${dec<0?'S':'N'}</b></div>
+   <div class="kv"><span>TRUE AMPLITUDE</span><b class="big">${fmt(A)} ${hemi} of ${rise?'EAST':'WEST'}</b></div>
+   <div class="kv"><span>TRUE AZIMUTH (Zn)</span><b>${zn.toFixed(2)}°</b></div>
+   <p class="note">Sun declination retrieved automatically from USNO Celestial Navigation data for the entered UTC date and time. Formula: sin(A) = sin(Dec) / cos(Lat).</p>`;
+  $('bodyStatus').textContent='USNO Sun declination received. True amplitude calculated.';
+ }catch(e){$('ampResult').textContent='CALCULATION FAILED: '+e.message;}
+ finally{btn.disabled=false;btn.textContent='CALCULATE TRUE AMPLITUDE';}
+});
+
+
+// Current iPhone location: fill the single calculator fields, then require explicit confirmation.
+let pendingGpsFix=null;
+const gpsButton=$('getMyLocation'),confirmGpsButton=$('confirmGpsBtn');
+function writeCoordinate(prefix,value,kind){
+ const abs=Math.abs(value),deg=Math.floor(abs),minutes=(abs-deg)*60;
+ $(prefix+'Deg').value=String(deg);$(prefix+'Min').value=minutes.toFixed(3);
+ $(prefix+'Hem').value=kind==='lat'?(value<0?'S':'N'):(value<0?'W':'E');
+}
+gpsButton.addEventListener('click',()=>{
+ if(!navigator.geolocation){setStatus('Location access is unavailable in this app. Try opening the file in Safari.');return;}
+ gpsButton.disabled=true;gpsButton.textContent='GETTING GPS POSITION…';
+ setStatus('Waiting for iPhone location. Allow location access if prompted.');
+ navigator.geolocation.getCurrentPosition(pos=>{
+  try{
+   const lat=pos.coords.latitude,lon=pos.coords.longitude;
+   if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw Error('Invalid GPS coordinates.');
+   const stamp=new Date(pos.timestamp),utcDate=stamp.toISOString().slice(0,10),utcTime=stamp.toISOString().slice(11,19);
+   $('date').value=utcDate;$('time').value=utcTime;
+   writeCoordinate('lat',lat,'lat');writeCoordinate('lon',lon,'lon');
+   pendingGpsFix={lat,lon,utcDate,utcTime,accuracy:pos.coords.accuracy};
+   confirmGpsButton.disabled=false;confirmGpsButton.style.opacity='1';
+   setStatus(`Position received. Accuracy ±${Math.round(pos.coords.accuracy)} m. UTC ${utcDate} ${utcTime}. Check the calculator fields below, then press CONFIRM GPS DATA.`);
+   $('normalPositionCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(err){pendingGpsFix=null;confirmGpsButton.disabled=true;confirmGpsButton.style.opacity='.5';setStatus('LOCATION ERROR: '+err.message);}
+  finally{gpsButton.disabled=false;gpsButton.textContent='GET MY LOCATION';}
+ },err=>{
+  pendingGpsFix=null;confirmGpsButton.disabled=true;confirmGpsButton.style.opacity='.5';
+  const msg=err.code===1?'Location permission denied. Enable Location Services for this app/browser.':err.code===2?'Position unavailable. Check GPS/location settings and try again.':'Location request timed out. Try again with a clear view of the sky.';
+  setStatus('GPS ERROR: '+msg);gpsButton.disabled=false;gpsButton.textContent='GET MY LOCATION';
+ },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+});
+confirmGpsButton.addEventListener('click',()=>{
+ if(!pendingGpsFix){setStatus('No GPS position to confirm. Press GET MY LOCATION first.');return;}
+ const lat=coordValue('lat'),lon=coordValue('lon');
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){setStatus('Check the latitude and longitude fields before confirming.');return;}
+ cachedUSNO=null;cachedKey='';
+ setStatus(`POSITION DATA CONFIRMED (${pendingGpsFix.source||'PHONE GPS'}). Calculator values: ${$('date').value} ${$('time').value} UTC.`);
+ confirmGpsButton.disabled=true;confirmGpsButton.style.opacity='.5';pendingGpsFix=null;
+});
+
+// GPS display photo OCR. Parsed values are only suggestions and require user confirmation.
+const photoInput=$('gpsPhoto'),scanPhotoButton=$('scanGpsPhoto');
+photoInput.addEventListener('change',()=>{scanPhotoButton.disabled=!(photoInput.files&&photoInput.files[0]);});
+function parseOcrCoordinate(text,kind){
+ const max=kind==='lat'?90:180, hs=kind==='lat'?'NS':'EW';
+ const h1=new RegExp('(?:^|[^A-Z])(['+hs+'])\\s*([0-9]{1,3})\\s*(?:[°º:]\\s*)?([0-9]{1,2}(?:[.,][0-9]+)?)','i');
+ const h2=new RegExp('([0-9]{1,3})\\s*[°º:]?\\s*([0-9]{1,2}(?:[.,][0-9]+)?)\\s*[\'′]?\\s*(['+hs+'])(?:\\b|$)','i');
+ const h3=new RegExp('(?:LAT(?:ITUDE)?|LON(?:GITUDE)?)\\s*[:=]?\\s*([0-9]{1,3})\\s+([0-9]{1,2}(?:[.,][0-9]+)?)\\s*(['+hs+'])','i');
+ for(const [re,order] of [[h1,'before'],[h2,'after'],[h3,'after']]){
+  const m=text.match(re);if(!m)continue;
+  const d=Number(order==='before'?m[2]:m[1]),mi=Number((order==='before'?m[3]:m[2]).replace(',','.')),h=(order==='before'?m[1]:m[3]).toUpperCase();
+  if(Number.isFinite(d)&&Number.isFinite(mi)&&mi<60&&d<=max)return {d,mi,h};
+ }
+ return null;
+}
+function setCoord(prefix,c){if(!c)return;$(prefix+'Deg').value=String(c.d);$(prefix+'Min').value=String(c.mi);$(prefix+'Hem').value=c.h;}
+scanPhotoButton.addEventListener('click',async()=>{
+ const file=photoInput.files&&photoInput.files[0];if(!file)return;
+ if(!window.Tesseract){setStatus('OCR library could not load. Check internet and reload the page.');return;}
+ scanPhotoButton.disabled=true;scanPhotoButton.textContent='READING GPS SCREEN…';setStatus('Recognizing text from the GPS screen photo. This may take a little while.');
+ try{
+  const worker=await Tesseract.createWorker('eng');
+  try{const result=await worker.recognize(file);const txt=result.data.text||'';$('ocrText').value=txt;$('ocrTextWrap').classList.remove('hidden');
+   const lat=parseOcrCoordinate(txt,'lat'),lon=parseOcrCoordinate(txt,'lon');
+   if(!lat||!lon)throw Error('Could not confidently identify both coordinates. Check the recognized text and enter the coordinates manually.');
+   setCoord('lat',lat);setCoord('lon',lon);
+   const dateMatch=txt.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
+   const timeMatch=txt.match(/\b([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?\b/);
+   if(dateMatch)$('date').value=`${dateMatch[1]}-${dateMatch[2].padStart(2,'0')}-${dateMatch[3].padStart(2,'0')}`;
+   if(timeMatch)$('time').value=`${timeMatch[1].padStart(2,'0')}:${timeMatch[2]}:${(timeMatch[3]||'00')}`;
+   pendingGpsFix={lat:lat.d+lat.mi/60,lon:lon.d+lon.mi/60,accuracy:null,source:'GPS screen OCR'};
+   if(lat.h==='S')pendingGpsFix.lat*=-1;if(lon.h==='W')pendingGpsFix.lon*=-1;
+   confirmGpsButton.disabled=false;confirmGpsButton.style.opacity='1';
+   setStatus('Coordinates recognized and copied into the fields. Verify every digit, hemisphere, date and UTC time against the GPS display, then confirm. OCR can make mistakes.');
+   $('normalPositionCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }finally{await worker.terminate();}
+ }catch(err){pendingGpsFix=null;confirmGpsButton.disabled=true;confirmGpsButton.style.opacity='.5';setStatus('PHOTO SCAN: '+(err.message||err));}
+ finally{scanPhotoButton.disabled=false;scanPhotoButton.textContent='READ GPS DATA FROM PHOTO';}
+});
+
+
+</script></body></html>
