@@ -15,9 +15,11 @@
   <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Get the current position from the iPhone location service. The program fills UTC date/time and latitude/longitude in the calculator fields below. Check the accuracy and confirm before calculation.</p>
   <button type="button" class="primary" id="getMyLocation" style="width:100%;padding:13px">GET MY LOCATION · PHONE GPS</button>
   <div style="border-top:1px solid var(--line);margin:14px 0;padding-top:12px">
-    <label>GPS SCREEN PHOTO · CAMERA / PHOTO LIBRARY</label>
-    <input id="gpsPhoto" type="file" accept="image/*" capture="environment" style="padding:9px;font-size:13px">
-    <button type="button" class="secondary" id="scanGpsPhoto" disabled style="width:100%;padding:13px;margin-top:8px">READ GPS DATA FROM PHOTO</button>
+    <label>1 · TAKE PHOTO WITH CAMERA</label>
+    <input id="gpsCameraPhoto" type="file" accept="image/*" capture="environment" style="padding:9px;font-size:13px;width:100%">
+    <label style="margin-top:10px">2 · CHOOSE EXISTING PHOTO / SCREENSHOT · PHOTOS OR FILES</label>
+    <input id="gpsLibraryPhoto" type="file" accept="image/*" style="padding:9px;font-size:13px;width:100%">
+    <button type="button" class="secondary" id="scanGpsPhoto" disabled style="width:100%;padding:13px;margin-top:8px">READ GPS DATA FROM SELECTED IMAGE</button>
     <p class="note">Photograph the GPS screen clearly, with latitude, longitude and UTC date/time visible. OCR runs in the browser using Tesseract.js; the image is not uploaded by this app. Internet is needed to load the OCR library.</p>
   </div>
   <div id="gpsScanStatus" role="status" style="font-size:13px;margin-top:9px;color:var(--muted)">Waiting for location or GPS screen photo.</div>
@@ -261,8 +263,18 @@ confirmGpsButton.addEventListener('click',()=>{
 });
 
 // GPS display photo OCR. Parsed values are only suggestions and require user confirmation.
-const photoInput=$('gpsPhoto'),scanPhotoButton=$('scanGpsPhoto');
-photoInput.addEventListener('change',()=>{scanPhotoButton.disabled=!(photoInput.files&&photoInput.files[0]);});
+const cameraPhotoInput=$('gpsCameraPhoto'),libraryPhotoInput=$('gpsLibraryPhoto'),scanPhotoButton=$('scanGpsPhoto');
+let selectedGpsPhoto=null;
+function selectGpsPhoto(input,other){
+ const file=input.files&&input.files[0];
+ if(!file)return;
+ selectedGpsPhoto=file;
+ other.value='';
+ scanPhotoButton.disabled=false;
+ setStatus('Selected image: '+file.name+'. Press READ GPS DATA FROM SELECTED IMAGE.');
+}
+cameraPhotoInput.addEventListener('change',()=>selectGpsPhoto(cameraPhotoInput,libraryPhotoInput));
+libraryPhotoInput.addEventListener('change',()=>selectGpsPhoto(libraryPhotoInput,cameraPhotoInput));
 function parseOcrCoordinate(text,kind){
  const max=kind==='lat'?90:180, hs=kind==='lat'?'NS':'EW';
  const h1=new RegExp('(?:^|[^A-Z])(['+hs+'])\\s*([0-9]{1,3})\\s*(?:[°º:]\\s*)?([0-9]{1,2}(?:[.,][0-9]+)?)','i');
@@ -277,7 +289,7 @@ function parseOcrCoordinate(text,kind){
 }
 function setCoord(prefix,c){if(!c)return;$(prefix+'Deg').value=String(c.d);$(prefix+'Min').value=String(c.mi);$(prefix+'Hem').value=c.h;}
 scanPhotoButton.addEventListener('click',async()=>{
- const file=photoInput.files&&photoInput.files[0];if(!file)return;
+ const file=selectedGpsPhoto;if(!file)return;
  if(!window.Tesseract){setStatus('OCR library could not load. Check internet and reload the page.');return;}
  scanPhotoButton.disabled=true;scanPhotoButton.textContent='READING GPS SCREEN…';setStatus('Recognizing text from the GPS screen photo. This may take a little while.');
  try{
@@ -297,7 +309,7 @@ scanPhotoButton.addEventListener('click',async()=>{
    $('normalPositionCard').scrollIntoView({behavior:'smooth',block:'start'});
   }finally{await worker.terminate();}
  }catch(err){pendingGpsFix=null;confirmGpsButton.disabled=true;confirmGpsButton.style.opacity='.5';setStatus('PHOTO SCAN: '+(err.message||err));}
- finally{scanPhotoButton.disabled=false;scanPhotoButton.textContent='READ GPS DATA FROM PHOTO';}
+ finally{scanPhotoButton.disabled=false;scanPhotoButton.textContent='READ GPS DATA FROM SELECTED IMAGE';}
 });
 
 
